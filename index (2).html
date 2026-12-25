@@ -1,0 +1,310 @@
+<!doctype html>
+<html lang="en" data-theme="dark">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Nordic Quant Exchange</title>
+<meta name="claude:search" content="Simulert børs med ordrebok og pris- og tidsprioritet, der handelsalgoritmer konkurrerer. Du kan pause, endre fart og sende egne markedsordrer. Alle tall er fra simuleringen.">
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@600;700&family=IBM+Plex+Sans:wght@400;600&family=IBM+Plex+Sans+Condensed:wght@600&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef2f5;--card:#fff;--ink:#102a3c;--mute:#5b7183;--line:#d5dee5;--buy:#087a62;--sell:#b83a54;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#0d1b26;--card:#132634;--ink:#e3edf3;--mute:#91a8b8;--line:#284153;--buy:#45cfae;--sell:#f07d95;color-scheme:dark}}
+:root[data-theme="dark"]{--bg:#0d1b26;--card:#132634;--ink:#e3edf3;--mute:#91a8b8;--line:#284153;--buy:#45cfae;--sell:#f07d95;color-scheme:dark}
+body{margin:0;background:var(--bg);color:var(--ink);font:15px/1.45 'IBM Plex Sans',sans-serif;font-variant-numeric:tabular-nums}
+main{max-width:960px;margin:auto;padding:16px}
+h1{font:600 2rem 'IBM Plex Sans Condensed',sans-serif;margin:0}
+h2{font-size:1rem;margin:0 0 8px}
+p{color:var(--mute);margin:4px 0 12px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(290px,1fr));gap:12px}
+section{background:var(--card);border:1px solid var(--line);border-radius:6px;padding:14px;margin-bottom:12px;overflow-x:auto}
+button{font:inherit;padding:6px 12px;margin:0 6px 6px 0;border:1px solid var(--line);border-radius:4px;background:var(--card);color:var(--ink);cursor:pointer}
+.row{display:grid;grid-template-columns:1fr 1fr;padding:1px 8px}
+.row span:last-child{text-align:right}
+.ask{color:var(--sell)}.bid{color:var(--buy)}
+table{width:100%;border-collapse:collapse}
+td,th{text-align:right;padding:5px 4px;border-bottom:1px solid var(--line)}
+td:first-child,th:first-child{text-align:left}
+canvas{width:100%;height:220px}
+i{display:inline-block;width:10px;height:10px;margin-right:6px}
+input{font:inherit;width:6em;margin:0 8px 8px 0;background:var(--card);color:var(--ink);border:1px solid var(--line)}a{color:inherit}
+
+:root{--bg:#f3f6f8;--card:#fff;--ink:#0c2231;--mute:#566d7e;--line:#dde6ec;--buy:#087f68;--sell:#c03d58;--acc:#0d7c8c}
+@media(prefers-color-scheme:dark){:root:not([data-theme="light"]){--bg:#08151f;--card:#0f2230;--line:#1f3a4d;--acc:#5ad1c4}}
+:root[data-theme="dark"]{--bg:#08151f;--card:#0f2230;--line:#1f3a4d;--acc:#5ad1c4}
+header{background:linear-gradient(135deg,#071a2a,#0d3b52 55%,#11706c);color:#fff;border-radius:16px;padding:40px 28px;margin-bottom:20px}
+header h1{font:700 clamp(2rem,7vw,3.4rem)/1.05 'Sora',sans-serif;margin:0 0 12px}
+header p{color:#d5e8ee;max-width:36em;font-size:1.1rem}
+header a{display:inline-block;background:#fff;color:#0c2231;padding:10px 18px;border-radius:8px;text-decoration:none;font-weight:600}
+.facts{display:flex;flex-wrap:wrap;gap:28px;margin-top:28px}.facts b{display:block;font:700 1.7rem 'Sora',sans-serif;color:#8ff0dc}
+h2{font:600 1.2rem 'Sora',sans-serif;margin:4px 0 10px}
+section{border-radius:12px;padding:20px;box-shadow:0 6px 20px #0c22310d}
+button{border-radius:8px}button:hover{border-color:var(--acc);color:var(--acc)}
+input{padding:6px;border-radius:6px}#price{font-size:1.3rem;font-weight:600;color:var(--acc)}
+a{color:var(--acc)}
+#d3{width:100%;height:320px;margin-top:16px;cursor:grab;touch-action:pan-y}
+section{transition:transform .25s,box-shadow .25s}
+@media(hover:hover) and (prefers-reduced-motion:no-preference){section:hover{transform:translateY(-4px);box-shadow:0 18px 36px #0c223130}}
+
+:root,:root[data-theme="dark"]{--bg:#070a14;--card:#101627cc;--ink:#eef1fb;--mute:#9aa5c3;--line:#ffffff1c;--buy:#55e6a5;--sell:#ff7a9c;--acc:#8ef0c4;color-scheme:dark}
+body{background:radial-gradient(900px 500px at 10% 0,#1c7a5c55,transparent 70%),radial-gradient(800px 600px at 95% 12%,#5b3fb055,transparent 70%),radial-gradient(900px 700px at 50% 65%,#123d7244,transparent 70%),var(--bg)}
+main{max-width:1100px}
+header{background:none;text-align:center;padding:56px 0 24px}
+header h1{font-size:clamp(2.4rem,8vw,5rem);letter-spacing:-.03em;background:linear-gradient(90deg,#8ef0c4,#8fc7ff,#c3a6ff);-webkit-background-clip:text;background-clip:text;color:transparent}
+header p{margin-inline:auto;color:var(--mute)}
+header a{background:linear-gradient(90deg,#8ef0c4,#8fc7ff);color:#06101c;border-radius:99px;padding:13px 26px}
+section{backdrop-filter:blur(14px);border-radius:18px;margin-bottom:18px}
+button{border-radius:99px;background:#ffffff0d}
+#d3{height:460px;margin-top:36px;border:1px solid var(--line);border-radius:24px;background:#0a0f1ecc}
+.facts{justify-content:center;gap:56px}.facts b{color:var(--acc)}
+h2{font-size:1.4rem}
+@media(max-width:600px){#d3{height:320px}}
+
+html{scroll-behavior:smooth}
+nav{position:sticky;top:12px;z-index:5;display:flex;gap:22px;justify-content:center;flex-wrap:wrap;width:fit-content;max-width:92%;margin:12px auto;padding:10px 24px;border-radius:99px;background:#101627d9;border:1px solid var(--line);backdrop-filter:blur(12px)}
+nav a{color:var(--mute);text-decoration:none}nav a:hover{color:var(--acc)}
+#bar{position:fixed;top:0;left:0;height:3px;width:0;background:linear-gradient(90deg,#8ef0c4,#c3a6ff);z-index:9}
+h2,section{scroll-margin-top:90px}
+.hide{opacity:0;translate:0 50px}section,.grid,h2{transition:opacity .8s,translate .8s,transform .25s}
+#results,#how{padding:36px 28px}
+button[aria-pressed="true"]{background:var(--acc);color:#06101c}
+.line{display:grid;grid-template-columns:9em 1fr 4.5em;gap:12px;align-items:center;margin:14px 0}
+.track{height:18px;background:#ffffff0d;border-radius:99px}.fill{height:100%;width:0;border-radius:99px;background:linear-gradient(90deg,#8fc7ff,#c3a6ff);transition:width 1s cubic-bezier(.2,.8,.2,1)}
+#queue{display:flex;gap:14px;flex-wrap:wrap;margin:18px 0}
+.ord{padding:16px 20px;border-radius:14px;border:1px solid var(--sell);min-width:130px;transition:all .6s}
+.ord b{display:block;font-size:1.6rem;color:var(--sell)}.ord.done{opacity:.25;translate:0 -12px;border-color:var(--acc)}
+header h1{animation:rise 1s both}header p,header a{animation:rise 1s .25s both}
+@keyframes rise{from{opacity:0;translate:0 30px}}
+@media(prefers-reduced-motion:reduce){*{animation:none!important;transition:none!important}html{scroll-behavior:auto}}
+</style>
+</head>
+<body>
+<div id="bar"></div><nav><b>◆ NQX</b><a href="#market">Market</a><a href="#results">Results</a><a href="#how">How it works</a><a href="#options">Options</a></nav>
+<main>
+<header><h1>Nordic Quant Exchange</h1>
+<p>How does an exchange match orders, and can simple trading strategies beat the market? I built a simulated exchange to find out, and tested the strategies on historical data.</p>
+<a href="https://github.com/Umaz780/nordic-quant-exchange">View the code on GitHub</a>
+<canvas id="d3" role="img" aria-label="Rotating 3D view of order book depth over time. Green columns are buy orders, red columns are sell orders."></canvas><p style="font-size:.85rem;margin:4px 0 0">Live order book in 3D: green buyers, red sellers, older rows fade into the distance. Drag to rotate.</p><div class="facts"><div><b>660k</b>orders per second*</div><div><b>19</b>unit tests</div><div><b>10 years</b>out-of-sample test</div></div>
+<p style="font-size:.8rem;margin:16px 0 0">*Python engine, measured on the development machine.</p></header>
+<h2 id="market">Watch the market trade</h2><p>A live JavaScript simulation with a fictional instrument. Pause it, speed it up or send your own order. The research results further down come from the Python code.</p>
+<button id="pause">Pause</button><button id="speed">Speed: 1×</button><button id="buy">Market buy 100</button><button id="sell">Market sell 100</button><button id="reset">Restart</button>
+<p id="status" aria-live="polite"></p>
+<div class="grid">
+<section><h2>Order book</h2><div id="book"></div></section>
+<section><h2>Return by strategy (%)</h2><canvas id="chart"></canvas></section>
+</div>
+<section><h2>Leaderboard</h2><table id="board"></table>
+<p>Start capital 100,000 per strategy. Position limit ±500. Market orders cost 0.005 per unit. Sharpe is per 100 steps, not annualized.</p></section>
+<section id="results"><h2>Did the strategies beat the market? No.</h2><p>S&amp;P 500, out of sample 2010–2020. Pick a measure.</p>
+<div id="tabs"><button data-k="0" aria-pressed="true">Return per year</button><button data-k="1">Sharpe ratio</button><button data-k="2">Max drawdown</button></div>
+<div id="cmp"></div><p id="note"></p></section>
+<section id="how"><h2>How matching works</h2><p>Three sellers are waiting. Send a buy order for 60 units and see who trades first.</p>
+<div id="queue"></div><button id="send">Send buy order</button><button id="again">Reset</button><p id="say" aria-live="polite">Best price wins. At the same price, the oldest order wins.</p></section>
+<div class="grid"><section><h2>Pairs trading (simulated)</h2><p>Linked series: profitable in 100 % of 200 runs. Unrelated control series: 56 %, mean close to zero. This checks the method, not real markets.</p></section>
+<section><h2>Matching engine</h2><p>Price-time priority, checked against a reference model. About 660,000 limit orders per second in Python on the development machine. 19 unit tests.</p></section></div>
+<section><h2 id="options">Black-Scholes calculator</h2><div id="bs">
+<label>Spot <input id="S" type="number" value="100"></label> <label>Strike <input id="K" type="number" value="105"></label> <label>Rate % <input id="R" type="number" value="3"></label> <label>Volatility % <input id="V" type="number" value="20"></label> <label>Years <input id="T" type="number" value="1" step="0.25"></label></div>
+<p id="price" aria-live="polite"></p></section>
+<p>Built with help from an AI assistant (Claude).</p>
+</main>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/three.js/r128/three.min.js"></script>
+<script>
+const LIMIT=500,FEE=.005,TICK=.02;
+let bids,asks,agents,fair,last,prices,step,trades,orders,paused=false,speed=1,nextId;
+const names=['Market making','Momentum','Mean reversion','Buy and hold'];
+const colors=['#2f86d6','#d28a12','#8b62d9','#7b8d99'];
+function reset(){
+  bids=[];asks=[];fair=7500;last=7500;prices=[];step=0;trades=0;orders=0;nextId=1;
+  agents=names.map(n=>({n,cash:100000,pos:0,fees:0,hist:[],peak:100000,dd:0}));
+  for(let i=0;i<300;i++)tick();
+}
+/* Prisene er heltall (antall ticks) for å unngå avrundingsfeil. */
+function submit(owner,side,qty,price){ // side: 1 kjøp, -1 salg. price=null er markedsordre
+  const a=agents[owner];
+  if(a)qty=Math.min(qty,LIMIT-side*a.pos);
+  if(qty<=0)return 0;
+  orders++;
+  const other=side>0?asks:bids;let left=qty;
+  while(left&&other.length){
+    const top=other[0];
+    if(price!==null&&side*(price-top.price)<0)break;
+    if(owner>=0&&top.owner===owner){other.shift();continue}
+    const q=Math.min(left,top.qty);
+    fill(a,side,q,top.price,q*FEE);
+    fill(agents[top.owner],-side,q,top.price,0);
+    left-=q;top.qty-=q;last=top.price;trades++;
+    if(!top.qty)other.shift();
+  }
+  if(left&&price!==null){
+    const own=side>0?bids:asks;
+    let i=own.findIndex(o=>side*(price-o.price)>0);
+    if(i<0)i=own.length;
+    own.splice(i,0,{id:nextId++,owner,qty:left,price,born:step});
+  }
+  return qty-left;
+}
+function fill(a,side,q,price,fee){
+  if(!a)return;
+  a.cash-=side*q*price*TICK+fee;a.pos+=side*q;a.fees+=fee;
+}
+const rnd=n=>Math.floor(Math.random()*n);
+const avg=a=>a.reduce((s,x)=>s+x,0)/a.length;
+function tick(){
+  step++;
+  fair+=(Math.random()-.5)*3;
+  bids=bids.filter(o=>o.owner!==0&&step-o.born<40);
+  asks=asks.filter(o=>o.owner!==0&&step-o.born<40);
+  const mm=agents[0],skew=Math.round(mm.pos/100),m=Math.round(last);
+  submit(0,1,60,m-2-skew);submit(0,-1,60,m+2-skew);
+  for(let i=0;i<5;i++){
+    const s=Math.random()<.5?1:-1;
+    if(Math.random()<.2)submit(-1,s,10+rnd(50),null);
+    else submit(-1,s,10+rnd(90),Math.round(fair)-s*(rnd(9)-1));
+  }
+  if(prices.length>=50&&step%5===0){
+    const short=avg(prices.slice(-10)),long=avg(prices.slice(-50));
+    if(Math.abs(short-long)>2)submit(1,short>long?1:-1,40,null);
+    const dev=last-long;
+    if(Math.abs(dev)>5)submit(2,dev<0?1:-1,40,null);
+    else if(agents[2].pos)submit(2,agents[2].pos>0?-1:1,Math.min(40,Math.abs(agents[2].pos)),null);
+  }
+  if(agents[3].pos<400&&step>50)submit(3,1,Math.min(20,400-agents[3].pos),null);
+  prices.push(last);if(prices.length>50)prices.shift();
+  if(step%100===0)agents.forEach(a=>{
+    const v=value(a);a.hist.push(v);if(a.hist.length>200)a.hist.shift();
+    a.peak=Math.max(a.peak,v);a.dd=Math.max(a.dd,1-v/a.peak);
+  });
+}
+const value=a=>a.cash+a.pos*last*TICK;
+function sharpe(h){
+  const r=h.slice(1).map((v,i)=>v/h[i]-1);
+  if(r.length<10)return '–';
+  const m=avg(r),sd=Math.sqrt(avg(r.map(x=>(x-m)**2)));
+  return sd?(m/sd).toFixed(2):'–';
+}
+const $=id=>document.getElementById(id);
+const fmt=t=>(t*TICK).toFixed(2);
+function levels(side){
+  const out=[];
+  for(const o of side){
+    const l=out[out.length-1];
+    if(l&&l[0]===o.price)l[1]+=o.qty;
+    else{if(out.length===8)break;out.push([o.price,o.qty])}
+  }
+  return out;
+}
+function draw(){
+  const A=levels(asks),B=levels(bids),max=Math.max(1,...A.concat(B).map(l=>l[1]));
+  const row=(c,v)=>l=>`<div class="row ${c}" style="background:linear-gradient(to left,color-mix(in srgb,var(--${v}) 18%,transparent) ${l[1]/max*100}%,transparent 0)"><span>${fmt(l[0])}</span><span>${l[1]}</span></div>`;
+  $('book').innerHTML=A.slice().reverse().map(row('ask','sell')).join('')+`<div class="row"><b>Last: ${fmt(last)}</b><span>Spread: ${asks[0]&&bids[0]?fmt(asks[0].price-bids[0].price):'–'}</span></div>`+B.map(row('bid','buy')).join('');
+  $('board').innerHTML='<tr><th>Strategy</th><th>Return</th><th>Sharpe</th><th>Max drawdown</th><th>Position</th><th>Fees</th></tr>'+agents.map((a,i)=>[a,i]).sort((x,y)=>value(y[0])-value(x[0])).map(([a,i])=>{
+    const r=value(a)/1000-100;
+    return `<tr><td><i style="background:${colors[i]}"></i>${a.n}</td><td class="${r<0?'ask':'bid'}">${r.toFixed(2)} %</td><td>${sharpe(a.hist)}</td><td>${(a.dd*100).toFixed(2)} %</td><td>${a.pos}</td><td>${a.fees.toFixed(0)}</td></tr>`}).join('');
+  chart();
+}
+function chart(){
+  const c=$('chart'),w=c.width=c.clientWidth,h=c.height=220,g=c.getContext('2d');
+  const all=agents.flatMap(a=>a.hist.map(v=>v/1000-100));
+  if(all.length<8)return;
+  const lo=Math.min(0,...all),hi=Math.max(0,...all),y=v=>h-14-(v-lo)/(hi-lo||1)*(h-28);
+  g.fillStyle=g.strokeStyle=getComputedStyle(document.body).color;
+  g.globalAlpha=.3;g.beginPath();g.moveTo(0,y(0));g.lineTo(w,y(0));g.stroke();g.globalAlpha=1;
+  g.fillText(hi.toFixed(2)+' %',2,10);g.fillText(lo.toFixed(2)+' %',2,h-2);
+  agents.forEach((a,i)=>{
+    g.strokeStyle=colors[i];g.lineWidth=2;g.beginPath();
+    a.hist.forEach((v,j)=>g.lineTo(j/(a.hist.length-1)*w,y(v/1000-100)));
+    g.stroke();
+  });
+}
+function status(t){$('status').textContent=t}
+function info(){status(`Step ${step}, orders ${orders}, trades ${trades}`)}
+$('pause').onclick=e=>{paused=!paused;e.target.textContent=paused?'Resume':'Pause'};
+$('speed').onclick=e=>{speed=speed===1?5:speed===5?20:1;e.target.textContent=`Speed: ${speed}×`};
+let hold=0;
+for(const [id,s] of [['buy',1],['sell',-1]])$(id).onclick=()=>{
+  const n=submit(-1,s,100,null);hold=15;draw();
+  status(`Your market order: ${s>0?'bought':'sold'} ${n} units, last price ${fmt(last)}.`);
+};
+$('reset').onclick=()=>{reset();draw();info()};
+reset();draw();info();
+setInterval(()=>{
+  if(paused)return;
+  for(let i=0;i<speed*3;i++)tick();
+  draw();if(hold)hold--;else info();
+},200);
+function cdf(x){const t=1/(1+.2316419*Math.abs(x)),p=Math.exp(-x*x/2)/Math.sqrt(2*Math.PI)*t*(.31938153+t*(-.356563782+t*(1.781477937+t*(-1.821255978+t*1.330274429))));return x>0?1-p:p}
+function bs(){
+  const [S,K,R,V,T]=['S','K','R','V','T'].map(i=>+$(i).value),r=R/100,v=V/100;
+  if(!(S>0&&K>0&&v>0&&T>0)){$('price').textContent='Spot, strike, volatility and years must be above zero.';return}
+  const d=(Math.log(S/K)+(r+v*v/2)*T)/(v*Math.sqrt(T)),call=S*cdf(d)-K*Math.exp(-r*T)*cdf(d-v*Math.sqrt(T));
+  $('price').textContent=`Call ${call.toFixed(3)}, put ${(call-S+K*Math.exp(-r*T)).toFixed(3)}, call delta ${cdf(d).toFixed(3)}`;
+}
+$('bs').oninput=bs;bs();
+const still=window.matchMedia&&matchMedia('(prefers-reduced-motion: reduce)').matches;
+function scene3d(){
+  const T=window.THREE,canvas=$('d3');
+  const renderer=new T.WebGLRenderer({canvas,antialias:true,alpha:true});
+  renderer.setPixelRatio(Math.min(window.devicePixelRatio||1,2));renderer.shadowMap.enabled=true;renderer.shadowMap.type=T.PCFSoftShadowMap;
+  const world=new T.Scene(),cam=new T.PerspectiveCamera(36,1,.1,100),group=new T.Group();
+  world.add(group,new T.HemisphereLight(0x9db8ff,0x101020,.6));
+  const sun=new T.DirectionalLight(0xffffff,.9);sun.position.set(6,12,8);sun.castShadow=true;sun.shadow.mapSize.set(1024,1024);
+  Object.assign(sun.shadow.camera,{left:-14,right:14,top:14,bottom:-14});world.add(sun);
+  for(const [color,x] of [[0x35ffb0,-10],[0xa56bff,10]]){const l=new T.PointLight(color,1.1,30);l.position.set(x,5,2);world.add(l)}
+  const floor=new T.Mesh(new T.PlaneGeometry(22,16),new T.MeshStandardMaterial({color:0x0d1426,roughness:.35,metalness:.6}));
+  floor.rotation.x=-Math.PI/2;floor.receiveShadow=true;group.add(floor);
+  const box=new T.BoxGeometry(.82,1,.55);box.translate(0,.5,0);
+  const bars=[];
+  for(let t=0;t<16;t++)for(let i=0;i<16;i++){
+    const buy=i<8,m=new T.Mesh(box,new T.MeshStandardMaterial({color:buy?0x3fe0a0:0xff6f98,emissive:buy?0x0b5c3e:0x641a38,roughness:.22,metalness:.45,transparent:true,opacity:1-t/20}));
+    m.position.set(buy?-(i+.6):i-7.4,0,7-t*.9);m.scale.y=.01;m.castShadow=true;group.add(m);bars.push({m,t,i:i%8,buy});
+  }
+  const rows=[];let angle=-.5,drag=null,clock=0;
+  const snapshot=()=>{rows.unshift({b:levels(bids).map(l=>l[1]),a:levels(asks).map(l=>l[1])});if(rows.length>16)rows.pop()};
+  for(let i=0;i<16;i++){tick();snapshot()}
+  canvas.onpointerdown=e=>{drag=e.clientX;canvas.setPointerCapture(e.pointerId)};
+  canvas.onpointermove=e=>{if(drag===null)return;angle+=(e.clientX-drag)/200;drag=e.clientX};
+  canvas.onpointerup=canvas.onpointercancel=()=>drag=null;
+  let width=0;
+  function frame(){
+    if(canvas.clientWidth!==width){width=canvas.clientWidth;const h=canvas.clientHeight||460;renderer.setSize(width,h,false);cam.aspect=width/h;cam.updateProjectionMatrix()}
+    clock++;if(!paused&&clock%20===0)snapshot();
+    const max=Math.max(1,...rows.flatMap(r=>r.b.concat(r.a)));
+    for(const {m,t,i,buy} of bars){const q=(buy?rows[t].b:rows[t].a)[i]||0;m.scale.y+=(Math.max(.02,q/max*6)-m.scale.y)*.12}
+    group.rotation.y=angle+(still?0:Math.sin(clock/400)*.25);
+    const far=Math.max(1,1.6/cam.aspect);cam.position.set(0,11*far,21*far);cam.lookAt(0,1,0);
+    renderer.render(world,cam);requestAnimationFrame(frame);
+  }
+  frame();
+}
+try{if(window.THREE)scene3d();else $('d3').hidden=true}catch(e){$('d3').hidden=true}
+</script>
+<script>
+const el=i=>document.getElementById(i),all=q=>[...document.querySelectorAll(q)];
+const DATA=[['Buy and hold',9.9,.63,33.9],['Momentum',3.6,.37,17.8],['Mean reversion',.8,.13,42.7]];
+const NOTES=['Higher is better. Buy and hold earned far more.','Return compared with risk. Higher is better.','Largest fall from a peak. Lower is better: momentum wins here.'];
+function compare(k){
+  const max=Math.max(...DATA.map(d=>d[k+1]));
+  all('#cmp .line').forEach((row,i)=>{const v=DATA[i][k+1];row.querySelector('.fill').style.width=v/max*100+'%';row.lastChild.textContent=k===1?v.toFixed(2):v+' %'});
+  all('#tabs button').forEach(b=>b.setAttribute('aria-pressed',+b.dataset.k===k));
+  el('note').textContent=NOTES[k];
+}
+el('cmp').innerHTML=DATA.map(d=>`<div class="line"><span>${d[0]}</span><div class="track"><div class="fill"></div></div><span></span></div>`).join('');
+all('#tabs button').forEach(b=>b.onclick=()=>compare(+b.dataset.k));
+let queue;
+function show(){el('queue').innerHTML=queue.map(o=>`<div class="ord ${o[2]?'':'done'}">${o[0]}<b>${o[2]}</b>units at ${o[1]}</div>`).join('')}
+function restart(){queue=[['Anna, first','150.00',40],['Ben, second','150.00',50],['Cara, third','150.02',30]];show();el('say').textContent='Best price wins. At the same price, the oldest order wins.'}
+el('send').onclick=()=>{
+  let left=60;const done=[];
+  for(const o of queue){const q=Math.min(left,o[2]);if(q){o[2]-=q;left-=q;done.push(`${q} from ${o[0].split(',')[0]} at ${o[1]}`)}}
+  show();el('say').textContent=done.length?'Bought '+done.join(', then ')+'.':'Nothing left to buy. Press Reset.';
+};
+el('again').onclick=restart;restart();
+addEventListener('scroll',()=>{el('bar').style.width=scrollY/(document.body.scrollHeight-innerHeight||1)*100+'%'},{passive:true});
+function count(b){const t=b.textContent,n=parseInt(t),rest=t.slice(String(n).length);let i=0;const id=setInterval(()=>{b.textContent=Math.round(n*++i/40)+rest;if(i===40)clearInterval(id)},30)}
+all('.facts b').forEach(count);
+if(window.IntersectionObserver){
+  const seen=new IntersectionObserver(list=>list.forEach(e=>{if(!e.isIntersecting)return;e.target.classList.remove('hide');if(e.target.id==='results')compare(0);seen.unobserve(e.target)}),{threshold:.1});
+  all('main>section,main>.grid,main>h2').forEach(x=>{x.classList.add('hide');seen.observe(x)});
+}else compare(0);
+</script>
+</body>
+</html>
